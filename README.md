@@ -1,65 +1,34 @@
-# Task Tracker Go
+# Tasko
 
-Task Tracker Go is a simple command-line application written in Go for managing your daily tasks. It allows you to add, update, change status, delete, and list tasks, with all data stored in a local JSON file (`tasks.json`).
+Track up to ten active tasks. Build with Go 1.25.1 or later using `go build -o tasko .`. Run `./tasko` for the interactive prompt or use the same commands from a shell.
 
-## Features
+## Terminal demo
 
-- Add new tasks with a name and description
-- Update task name or description
-- Change the status of a task (e.g., TODO, IN PROGRESS, DONE)
-- Delete tasks
-- List all tasks in a readable JSON format
-- Persistent storage in `tasks.json`
-- Limit of 10 tasks at once to encourage focus and completion
-
-## Installation
-
-1. **Install Go** (if not already installed):
-	- Download and install from [golang.org/dl](https://golang.org/dl/)
-2. **Clone the repository:**
-	```sh
-	git clone https://github.com/devacius/tasko.git
-	cd tasko
-	```
-3. **Build the project:**
-	```sh
-	go build -o task-tracker main.go
-	```
-
-## Usage
-
-Run the application from your terminal:
+Use a fresh directory to try the full lifecycle.
 
 ```sh
-go install github.com/devacius/tasko@latest
-tasko
+export TASKO_FILE="$(mktemp -d)/demo.json"
+./tasko add "Check release" "Run smoke tests"
+./tasko add "Write notes"
+./tasko change_status 1 IN_PROGRESS
+./tasko complete 1
+./tasko delete 1
+./tasko add "Publish notes"
+./tasko --json today
+./tasko update 2 description "Include test results"
+./tasko list
 ```
 
-You will be prompted to enter a process:
+The remaining IDs are 2 and 3. Commands print JSON on success. Errors go to stderr with a nonzero exit. Quote names and descriptions containing spaces. The optional `--json` flag precedes the command.
 
-- `add` — Add a new task
-- `change_status` — Change the status of a task
-- `update` — Update the name or description of a task
-- `delete` — Delete a task
-- `list` — List all tasks
-- `exit` — Exit the program
+`today` lists active tasks created on the current local date. Older undated tasks appear in `list`. Statuses are TODO, IN_PROGRESS and DONE. Reopen a completed task with TODO if there is room.
 
-Example session:
+## Storage
 
-```
-Enter the process you want to take (add/change_status/update/delete/list/exit): add
-Enter the task name: Write documentation
-Enter task description: Complete the README file
-Task added successfully
-```
+The default path is `tasks.json` in the working directory. Tasko reads legacy arrays, then writes an object containing tasks and the next ID on the first edit. Invalid JSON or conflicting IDs stop the operation. Writers acquire a sibling .lock directory and replace the file with a synced temporary file. If a process is killed, remove its stale lock directory after confirming the writer has exited.
 
-All changes are automatically saved to `tasks.json`.
-
-## Why is there a limit of 10 tasks?
-
-The application restricts the number of active tasks to 10. This design choice is intentional to help users focus on completing existing tasks before adding more. Managing too many tasks at once can lead to overwhelm and reduced productivity. By limiting the list, Task Tracker Go encourages you to prioritize, complete, and clear tasks, fostering better task management habits.
+Run `go test ./...` for regression tests.
 
 ## License
 
 MIT
-
