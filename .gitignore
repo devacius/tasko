@@ -1,0 +1,5 @@
+/tasko
+/tasks.json
+/tasks.json.lock/
+.tasko-*
+.DS_Store
